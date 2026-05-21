@@ -1,0 +1,252 @@
+.page {
+  min-height: 100vh;
+  position: relative;
+  z-index: 2;
+}
+
+.nav {
+  padding: 1.5rem;
+}
+
+.backLink {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--fg-muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.backLink:hover {
+  color: var(--fg-dim);
+}
+
+.container {
+  width: min(var(--content-width), calc(100% - 2.5rem));
+  margin: 0 auto;
+  padding-bottom: 4rem;
+}
+
+.header {
+  margin-bottom: 3rem;
+}
+
+.title {
+  font-size: 1.4rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--fg);
+  margin: 0 0 0.75rem;
+  text-transform: lowercase;
+}
+
+.subtitle {
+  font-size: 0.78rem;
+  color: var(--fg-dim);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ── Form ── */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.legend {
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  text-transform: lowercase;
+  color: var(--fg-muted);
+  margin-bottom: 1rem;
+  display: block;
+}
+
+/* ── Amount grid ── */
+.amountGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.amountBtn {
+  padding: 0.75rem 0;
+  background: rgba(232, 228, 222, 0.03);
+  border: 1px solid rgba(232, 228, 222, 0.08);
+  border-radius: 4px;
+  color: var(--fg-dim);
+  font-family: var(--font);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.amountBtn:hover {
+  border-color: rgba(196, 163, 90, 0.25);
+  color: var(--fg);
+}
+
+.amountActive {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(196, 163, 90, 0.06);
+}
+
+.customWrap {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+}
+
+.currencySign {
+  font-size: 1.2rem;
+  color: var(--accent);
+}
+
+.customInput {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(232, 228, 222, 0.12);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 1.2rem;
+  width: 6rem;
+  padding: 0.25rem 0;
+  outline: none;
+}
+
+.customInput:focus {
+  border-color: var(--accent);
+}
+
+/* ── Inputs ── */
+.input,
+.textarea {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(232, 228, 222, 0.08);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 0.82rem;
+  padding: 0.6rem 0;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.input + .input {
+  margin-top: 0.5rem;
+}
+
+.input:focus,
+.textarea:focus {
+  border-color: var(--accent);
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--fg-muted);
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 3rem;
+  line-height: 1.6;
+}
+
+/* ── Preview card ── */
+.preview {
+  display: flex;
+  justify-content: center;
+}
+
+.previewCard {
+  width: 100%;
+  max-width: 340px;
+  padding: 2rem 1.75rem;
+  border: 1px solid rgba(196, 163, 90, 0.15);
+  border-radius: 6px;
+  background: linear-gradient(
+    135deg,
+    rgba(196, 163, 90, 0.04) 0%,
+    rgba(10, 10, 10, 0.8) 100%
+  );
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.previewLabel {
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.previewAmount {
+  font-size: 2rem;
+  font-weight: 300;
+  color: var(--accent);
+  letter-spacing: -0.02em;
+  margin: 0.25rem 0;
+}
+
+.previewTo {
+  font-size: 0.75rem;
+  color: var(--fg-dim);
+}
+
+.previewMsg {
+  font-size: 0.72rem;
+  color: var(--fg-dim);
+  font-style: italic;
+  line-height: 1.6;
+  margin: 0.5rem 0 0;
+  opacity: 0.8;
+}
+
+.previewFrom {
+  font-size: 0.68rem;
+  color: var(--fg-muted);
+  margin-top: 0.25rem;
+}
+
+/* ── Submit ── */
+.submitBtn {
+  padding: 1rem 2rem;
+  background: transparent;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent);
+  font-family: var(--font);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: lowercase;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+
+.submitBtn:hover:not(:disabled) {
+  background: rgba(196, 163, 90, 0.08);
+}
+
+.submitBtn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+  .amountGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

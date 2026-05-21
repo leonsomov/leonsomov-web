@@ -1,0 +1,79 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+
+.container {
+  text-align: center;
+  padding: 2rem;
+  max-width: 420px;
+}
+
+.checkmark {
+  font-size: 2rem;
+  color: var(--accent);
+  margin-bottom: 1.5rem;
+  opacity: 0.8;
+}
+
+.title {
+  font-size: 1.2rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--fg);
+  text-transform: lowercase;
+  margin: 0 0 0.75rem;
+}
+
+.subtitle {
+  font-size: 0.78rem;
+  color: var(--fg-dim);
+  line-height: 1.6;
+  margin: 0 0 2.5rem;
+}
+
+.codeCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.75rem;
+  border: 1px solid rgba(196, 163, 90, 0.15);
+  border-radius: 6px;
+  background: rgba(196, 163, 90, 0.03);
+  margin-bottom: 2.5rem;
+}
+
+.codeLabel {
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.code {
+  font-size: 1.4rem;
+  color: var(--accent);
+  letter-spacing: 0.15em;
+  font-weight: 400;
+}
+
+.codeAmount {
+  font-size: 0.82rem;
+  color: var(--fg-dim);
+}
+
+.homeLink {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--fg-muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.homeLink:hover {
+  color: var(--fg-dim);
+}
