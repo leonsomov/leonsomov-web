@@ -445,6 +445,39 @@
   .item.read .meta { color: var(--dim); }
 
   .river { margin-top: 64px; }
+  /* save for later */
+  .save {
+    margin: -8px -8px -8px auto;
+    padding: 8px;
+    background: none; border: none;
+    color: var(--dim); cursor: pointer;
+    font-family: inherit; font-size: 11px; line-height: 1;
+    transition: color 200ms;
+  }
+  .save:hover { color: var(--fg); }
+  .save.on { color: var(--accent); }
+  /* "new since last visit" line in the river */
+  .since {
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 0;
+    font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--accent);
+  }
+  .since::before, .since::after {
+    content: ""; flex: 1; height: 1px;
+    background: var(--accent); opacity: 0.35;
+  }
+  .since + .item { border-top: none; }
+  .more {
+    display: block; width: 100%;
+    margin-top: 28px; padding: 18px 0;
+    background: none; border: 1px solid var(--rule);
+    color: var(--muted); cursor: pointer;
+    font-family: var(--mono); font-size: 10px;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    transition: color 200ms, border-color 200ms;
+  }
+  .more:hover { color: var(--accent); border-color: var(--accent); }
   .loading {
     font-family: var(--mono); color: var(--muted);
     font-size: 11px; padding: 24px 0;
@@ -792,6 +825,7 @@ const CATEGORIES = [
   { id: "synths",   label: "Synths" },
   { id: "daw",      label: "DAW" },
   { id: "music",    label: "Music" },
+  { id: "saved",    label: "Saved" },
 ];
 
 const NEGATIVE_WORDS = [
@@ -877,6 +911,9 @@ const state = {
   todOverride: prefs.todOverride || "auto",
   items: [],
   readUrls: new Set(),
+  saved: new Map(),      // link -> item, kept in localStorage
+  showOlder: false,      // river shows the last RECENT_DAYS unless asked
+  prevVisit: 0,          // time of the previous visit, for the "new since" line
   quoteOffset: 0,
 };
 
@@ -924,12 +961,14 @@ function renderTabs() {
   CATEGORIES.forEach(c => {
     const btn = document.createElement("button");
     btn.className = "tab" + (state.category === c.id ? " on" : "");
-    const count = c.id === "all"
-      ? state.items.length
-      : state.items.filter(i => i.cat === c.id).length;
+    const pool = state.showOlder ? state.items : state.items.filter(isRecent);
+    const count = c.id === "saved" ? state.saved.size
+      : c.id === "all" ? pool.length
+      : pool.filter(i => i.cat === c.id).length;
     btn.innerHTML = `${c.label}<span class="tab-count">${count || ""}</span>`;
     btn.onclick = () => {
       state.category = c.id;
+      state.showOlder = false;
       savePrefs();
       renderTabs();
       renderFeed();
@@ -1027,6 +1066,10 @@ function formatDate(d) {
   if (diff < 86400 * 7) return Math.round(diff / 86400) + "d ago";
   return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
+const RECENT_DAYS = 7;
+function isRecent(i) {
+  return !!i.date && Date.now() - i.date.getTime() < RECENT_DAYS * 86400000;
+}
 function containsAny(hay, list) {
   const h = hay.toLowerCase();
   return list.some(w => h.includes(w));
@@ -1103,14 +1146,32 @@ function applyFilters(items, opts = {}) {
 function rankTop(items, n = 5) {
   const now = Date.now();
   // Hero is for curated editorial — exclude heavy-topic stories
-  return items.filter(heroAppropriate).map(i => {
+  const scored = items.filter(i => heroAppropriate(i) && state.active.has(i.sourceId)).map(i => {
     const ageH = i.date ? (now - i.date.getTime()) / 3600000 : 72;
     const recency = Math.exp(-ageH / 48);
     const pos = Math.max(0, positivityScore(i) + 1);
     const rumorBoost = isRumor(i) ? 1.4 : 1.0;
     const score = (i.weight || 0.5) * recency * (0.5 + 0.5 * pos) * rumorBoost;
     return { ...i, _score: score };
-  }).sort((a, b) => b._score - a._score).slice(0, n);
+  }).sort((a, b) => b._score - a._score);
+  // A calm mix rather than five gear stories: best story of each category first,
+  // then fill up with at most two per category and one per source.
+  const picked = [], perCat = {}, perSrc = {};
+  const take = (i) => {
+    picked.push(i);
+    perCat[i.cat] = (perCat[i.cat] || 0) + 1;
+    perSrc[i.sourceId] = 1;
+  };
+  for (const i of scored) {
+    if (picked.length >= n) break;
+    if (!perCat[i.cat] && isRecent(i)) take(i);
+  }
+  for (const i of scored) {
+    if (picked.length >= n) break;
+    if (picked.includes(i) || perSrc[i.sourceId] || (perCat[i.cat] || 0) >= 2) continue;
+    take(i);
+  }
+  return picked.sort((a, b) => b._score - a._score);
 }
 
 // --- render Top Today (featured + 4 list items) ---
@@ -1145,6 +1206,7 @@ function renderHero() {
         <span class="sep">·</span>
         <span class="date">${formatDate(f.date)}</span>
         ${isRumor(f) ? '<span class="sep">·</span><span class="date">rumor</span>' : ''}
+        ${saveBtn(f)}
       </div>
       <h2>${esc(f.title)}</h2>
       ${f.excerpt ? `<p class="excerpt">${esc(f.excerpt)}</p>` : ""}
@@ -1167,6 +1229,11 @@ function renderHero() {
   translateVisible();
 }
 
+function saveBtn(i) {
+  const on = state.saved.has(i.link);
+  return `<button class="save${on ? " on" : ""}" type="button" data-save="${esc(i.link)}" aria-pressed="${on}" title="${on ? "Saved" : "Save for later"}">${on ? "◆ saved" : "◇ save"}</button>`;
+}
+
 function renderItemHtml(i, compact = false) {
   const isRead = state.readUrls.has(i.link);
   const thumbHtml = i.image
@@ -1182,6 +1249,7 @@ function renderItemHtml(i, compact = false) {
           <span class="sep">·</span>
           <span class="date">${formatDate(i.date)}</span>
           ${isRumor(i) ? '<span class="tag">rumor</span>' : ''}
+          ${saveBtn(i)}
         </div>
         <h2><a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a></h2>
         ${i.excerpt ? `<p class="excerpt">${esc(i.excerpt)}</p>` : ""}
@@ -1203,28 +1271,48 @@ document.addEventListener("error", (e) => {
 // --- render feed river ---
 function renderFeed() {
   const feed = $("#feed");
-  let items = applyFilters(state.items, { keepRead: !state.hideRead });
-  items = items.filter(i => state.active.has(i.sourceId));
-  if (state.onlyRumors) items = items.filter(isRumor);
-  if (state.category !== "all") items = items.filter(i => i.cat === state.category);
-  // Stories already shown in "Today's reading" are not repeated below.
-  if (state.category === "all" && !state.onlyRumors) {
-    const inHero = new Set(rankTop(applyFilters(state.items), 5).map(i => i.link));
-    items = items.filter(i => !inHero.has(i.link));
+  const savedView = state.category === "saved";
+  let items, older = 0;
+  if (savedView) {
+    items = [...state.saved.values()].sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+  } else {
+    items = applyFilters(state.items, { keepRead: !state.hideRead });
+    items = items.filter(i => state.active.has(i.sourceId));
+    if (state.onlyRumors) items = items.filter(isRumor);
+    if (state.category !== "all") items = items.filter(i => i.cat === state.category);
+    // Stories already shown in "Today's reading" are not repeated below.
+    if (state.category === "all" && !state.onlyRumors) {
+      const inHero = new Set(rankTop(applyFilters(state.items), 5).map(i => i.link));
+      items = items.filter(i => !inHero.has(i.link));
+    }
+    items.sort((a, b) => (b.date?.getTime() || 0) - (a.date?.getTime() || 0));
+    if (!state.showOlder) {
+      const recent = items.filter(isRecent);
+      older = items.length - recent.length;
+      items = recent;
+    }
   }
-  items.sort((a, b) => (b.date?.getTime() || 0) - (a.date?.getTime() || 0));
+  const moreBtn = older
+    ? `<button class="more" id="show-older" type="button">show ${older} older</button>`
+    : "";
   if (!items.length) {
-    const total = state.items.length;
-    const inCat = state.category === "all"
-      ? total
-      : state.items.filter(i => i.cat === state.category).length;
-    feed.innerHTML = `<div class="loading">
-      No items in this view.<br>
-      <span style="opacity:0.5;">loaded: ${total} total · ${inCat} in ${state.category}</span>
-    </div>`;
-    return;
+    feed.innerHTML = savedView
+      ? '<div class="loading">Nothing saved yet.<br><span style="opacity:0.5;">tap ◇ save on any story</span></div>'
+      : `<div class="loading">Nothing new in the last ${RECENT_DAYS} days here.</div>${moreBtn}`;
+  } else {
+    // One line where the previous visit left off: everything above it is new.
+    let cutAt = -1;
+    if (!savedView && state.prevVisit) {
+      cutAt = items.findIndex(i => (i.date?.getTime() || 0) <= state.prevVisit);
+      if (cutAt <= 0) cutAt = -1;
+    }
+    feed.innerHTML = items.map((i, n) =>
+      (n === cutAt ? `<div class="since">new since ${formatDate(new Date(state.prevVisit))}</div>` : "") +
+      renderItemHtml(i)
+    ).join("") + moreBtn;
   }
-  feed.innerHTML = items.map(i => renderItemHtml(i)).join("");
+  const btn = $("#show-older");
+  if (btn) btn.onclick = () => { state.showOlder = true; renderTabs(); renderFeed(); };
   feed.querySelectorAll(".item").forEach(el => {
     el.addEventListener("click", (e) => {
       if (e.target.closest("a")) return;
@@ -1237,6 +1325,64 @@ function renderFeed() {
     a.addEventListener("click", () => markRead(a.getAttribute("href")));
   });
   translateVisible();
+}
+
+// --- saved for later (localStorage) ---
+const SAVED_KEY = "daily-saved-v1";
+function loadSaved() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
+    state.saved = new Map(arr.filter(i => i && i.link && i.title).map(i => {
+      const d = i.date ? new Date(i.date) : null;
+      return [i.link, { ...i, date: d && !isNaN(d) ? d : null }];
+    }));
+  } catch (e) { /* ignore */ }
+}
+function persistSaved() {
+  try { localStorage.setItem(SAVED_KEY, JSON.stringify([...state.saved.values()])); } catch (e) {}
+}
+function findItem(link) {
+  return state.items.find(i => i.link === link) || state.saved.get(link);
+}
+function toggleSaved(link) {
+  if (state.saved.has(link)) state.saved.delete(link);
+  else {
+    const item = findItem(link);
+    if (!item) return;
+    const { _score, ...keep } = item;
+    state.saved.set(link, { ...keep, savedAt: Date.now() });
+  }
+  persistSaved();
+  renderTabs();
+  if (state.category === "saved") { renderFeed(); return; }
+  const on = state.saved.has(link);
+  document.querySelectorAll(`.save[data-save="${CSS.escape(link)}"]`).forEach(b => {
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on);
+    b.title = on ? "Saved" : "Save for later";
+    b.textContent = on ? "◆ saved" : "◇ save";
+  });
+}
+// Capture phase, so saving never also opens the story.
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest(".save");
+  if (!b) return;
+  e.preventDefault();
+  e.stopPropagation();
+  toggleSaved(b.getAttribute("data-save"));
+}, true);
+
+// --- last visit, for the "new since" line ---
+// A reload within 30 minutes counts as the same visit, so the line does not vanish.
+const VISIT_KEY = "daily-visit-v1";
+function loadVisit() {
+  try {
+    const v = JSON.parse(localStorage.getItem(VISIT_KEY) || "{}");
+    const now = Date.now();
+    const prev = v.last && now - v.last > 30 * 60000 ? v.last : (v.prev || 0);
+    state.prevVisit = prev;
+    localStorage.setItem(VISIT_KEY, JSON.stringify({ prev, last: now }));
+  } catch (e) { /* ignore */ }
 }
 
 // --- read state (localStorage only, web version) ---
@@ -1320,7 +1466,7 @@ async function translateVisible() {
   for (const el of targets) {
     if (transInFlight !== myBatch) return; // cancelled
     const link = el.getAttribute("data-for");
-    const item = state.items.find(i => i.link === link);
+    const item = findItem(link);
     if (!item || !item.excerpt) continue;
     const key = item.excerpt;
     if (cache[key] && cache[key].text) {
@@ -1408,6 +1554,9 @@ function closeDrawer() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeDrawer();
   });
+  loadSaved();
+  loadVisit();
+  renderTabs();
   await Promise.all([loadReadState(), loadQuote()]);
   await loadAll();
   setInterval(() => { if (state.todOverride === "auto") setTheme(); }, 10 * 60 * 1000);

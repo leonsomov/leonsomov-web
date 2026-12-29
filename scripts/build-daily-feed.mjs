@@ -63,6 +63,27 @@ function toText(markup) {
 function truncate(s, n) {
   return s.length > n ? s.slice(0, n).trim() + "…" : s;
 }
+// Feed excerpts carry a lot of boilerplate; strip it so the page reads cleanly.
+function cleanExcerpt(text, title) {
+  let t = text
+    .replace(/\s*The post .{0,300}? (first )?appeared (first )?on .*$/i, "")
+    .replace(/\s*(\[(…|\.\.\.)\]|…|\.\.\.)?\s*(Read More|Continue reading|Read on Aeon|Read on Psyche)\b.*$/i, "")
+    .replace(/\s*Discussion \| Link\s*$/i, "")
+    .replace(/\s*(Watch|Read|Listen) (on|at) (Aeon|Psyche)\s*$/i, "")
+    .replace(/\s+- by [^.]{2,80}$/, "")
+    .replace(/^Article URL: \S+.*$/i, "")
+    .replace(/\s*Comments URL: .*$/i, "")
+    .replace(/^arXiv:\S+ Announce Type: \S+ Abstract:\s*/i, "")
+    .replace(/\s*\[(…|\.\.\.)\]\s*$/, "…")
+    .trim();
+  // Excerpt that only repeats the headline (Google News and friends) says nothing.
+  const norm = x => x.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const nt = norm(title), ne = norm(t);
+  if (nt && ne.startsWith(nt.slice(0, 40))) {
+    t = ne.length - nt.length > 40 && t.length > title.length ? t.slice(title.length).replace(/^[\s\-–—:|.]+/, "") : "";
+  }
+  return t.length < 25 ? "" : truncate(t, 280);
+}
 function tag(block, names) {
   for (const name of names) {
     const m = block.match(new RegExp("<" + name + "\\b[^>]*>([\\s\\S]*?)</" + name + ">", "i"));
@@ -135,7 +156,7 @@ function parseFeed(xml, source) {
       sourceId: source.id,
       title: truncate(title, 300),
       link,
-      excerpt: truncate(toText(desc), 280),
+      excerpt: cleanExcerpt(toText(desc), title),
       date: Number.isFinite(time) ? new Date(time).toISOString() : null,
       image: findImage(block, body, link) || (video ? youtubeThumb(link) : null),
       isVideo: video,
@@ -188,7 +209,7 @@ async function fetchViaRss2Json(source) {
       sourceId: source.id,
       title: truncate(title, 300),
       link,
-      excerpt: truncate(toText(desc), 280),
+      excerpt: cleanExcerpt(toText(desc), title),
       date: Number.isFinite(time) ? new Date(time).toISOString() : null,
       image,
       isVideo: video,
