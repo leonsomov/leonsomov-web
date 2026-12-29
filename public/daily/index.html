@@ -614,7 +614,18 @@
     .quote { margin-bottom: 56px; padding-left: 22px; }
     .quote-text { font-size: 13.5px; line-height: 1.7; }
     .quote-text-lt { font-size: 12px; }
-    .tabs { margin-bottom: 40px; overflow-x: auto; flex-wrap: nowrap; }
+    .tabs {
+      margin-bottom: 40px; overflow-x: auto; flex-wrap: nowrap;
+      scrollbar-width: none;
+      /* fade the right edge so it is clear the row scrolls */
+      margin-right: -22px; padding-right: 44px;
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+              mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    /* thumb-sized tap targets without moving the glyphs */
+    .gear { min-width: 44px; min-height: 44px; margin: -10px -12px 0 0; }
+    .quote-reroll { min-width: 44px; min-height: 44px; margin: -14px -14px -14px 0; }
     .tab { margin-right: 22px; white-space: nowrap; padding: 14px 0; font-size: 9px; }
     .featured { margin-bottom: 48px; }
     .featured h2 { font-size: 17px; }
@@ -716,8 +727,7 @@ const SOURCES = [
   { id: "psy",  cat: "practice", weight: 0.95, name: "Psyche",                 url: "https://psyche.co/feed" },
   { id: "aeon", cat: "practice", weight: 0.90, name: "Aeon",                   url: "https://aeon.co/feed.rss" },
   { id: "mrg",  cat: "practice", weight: 0.95, name: "The Marginalian",        url: "https://www.themarginalian.org/feed/" },
-  { id: "emg",  cat: "practice", weight: 0.90, name: "Emergence Magazine",     url: "https://emergencemagazine.org/feed/" },
-  { id: "ori",  cat: "practice", weight: 0.85, name: "Orion Magazine",         url: "https://orionmagazine.org/feed/" },
+  { id: "ori",  cat: "practice", weight: 0.85, name: "Orion Magazine",         url: "https://orionmagazine.org/article/feed/" },
 
   // Science / future
   { id: "qnt",  cat: "science",  weight: 1.00, name: "Quanta Magazine",        url: "https://www.quantamagazine.org/feed/" },
@@ -735,17 +745,16 @@ const SOURCES = [
   { id: "hn50", cat: "science",  weight: 0.90, name: "HN 50+",                  url: "https://hnrss.org/newest?points=50", origin: true },
   { id: "hnsh", cat: "science",  weight: 0.85, name: "Show HN",                 url: "https://hnrss.org/show", origin: true },
   { id: "ph",   cat: "science",  weight: 0.80, name: "Product Hunt",            url: "https://www.producthunt.com/feed", origin: true },
-  { id: "arx",  cat: "science",  weight: 0.75, name: "arXiv Sound & Music",     url: "http://export.arxiv.org/rss/cs.SD", origin: true, maxItems: 8 },
+  { id: "arx",  cat: "science",  weight: 0.75, name: "arXiv Sound & Music",     url: "https://rss.arxiv.org/rss/cs.SD", origin: true, maxItems: 8 },
 
   // Synths & gear
-  { id: "syn",  cat: "synths",   weight: 0.95, name: "Synthtopia",             url: "https://www.synthtopia.com/content/feed/" },
+  { id: "syn",  cat: "synths",   weight: 0.95, name: "Synthtopia",             url: "https://www.synthtopia.com/feed/" },
   { id: "mtx",  cat: "synths",   weight: 0.85, name: "MatrixSynth",            url: "https://www.matrixsynth.com/feeds/posts/default?alt=rss" },
   { id: "gn",   cat: "synths",   weight: 0.95, name: "Gearnews",               url: "https://www.gearnews.com/feed/" },
   { id: "sa",   cat: "synths",   weight: 1.00, name: "Synth Anatomy",          url: "https://www.synthanatomy.com/feed" },
   { id: "bpb",  cat: "synths",   weight: 0.80, name: "Bedroom Producers Blog", url: "https://bedroomproducersblog.com/feed/" },
   // Origin sources (synth tier)
-  { id: "mkn",  cat: "synths",   weight: 1.00, name: "Make Noise",             url: "https://www.makenoisemusic.com/blog/feed", origin: true },
-  { id: "elk",  cat: "synths",   weight: 1.00, name: "Elektron",               url: "https://www.elektron.se/feed", origin: true },
+  { id: "mkn",  cat: "synths",   weight: 1.00, name: "Make Noise",             url: "https://www.makenoisemusic.com/feed/", origin: true },
   { id: "hnau", cat: "synths",   weight: 0.75, name: "HN: audio",              url: "https://hnrss.org/newest?q=audio", origin: true, maxItems: 8 },
   { id: "hnmd", cat: "synths",   weight: 0.75, name: "HN: modular",            url: "https://hnrss.org/newest?q=modular", origin: true, maxItems: 8 },
 
@@ -755,13 +764,11 @@ const SOURCES = [
   { id: "log",  cat: "daw",      weight: 0.92, name: "Logic Pro",              url: "https://news.google.com/rss/search?q=logic+pro+apple&hl=en-US&gl=US&ceid=US:en" },
   { id: "rkk",  cat: "daw",      weight: 0.90, name: "Rekkerd",                url: "https://rekkerd.org/feed/" },
   { id: "spl",  cat: "daw",      weight: 0.85, name: "Splice Blog",            url: "https://splice.com/blog/feed/" },
-  { id: "ni",   cat: "daw",      weight: 0.85, name: "Native Instruments",     url: "https://blog.native-instruments.com/feed/" },
-  { id: "paf",  cat: "daw",      weight: 0.85, name: "Pro Audio Files",        url: "https://theproaudiofiles.com/feed/" },
   { id: "fls",  cat: "daw",      weight: 0.75, name: "FL Studio News",         url: "https://www.image-line.com/fl-studio-news/feed" },
   { id: "top",  cat: "daw",      weight: 0.75, name: "Tape Op",                url: "https://tapeop.com/feed/" },
 
   // Electronic music
-  { id: "wire", cat: "music",    weight: 1.00, name: "The Wire",               url: "https://www.thewire.co.uk/home/feed" },
+  { id: "wire", cat: "music",    weight: 1.00, name: "The Wire",               url: "https://www.thewire.co.uk/rss" },
   { id: "bcd",  cat: "music",    weight: 0.95, name: "Bandcamp Daily",         url: "https://daily.bandcamp.com/feed" },
   { id: "cdm",  cat: "music",    weight: 0.95, name: "CDM",                    url: "https://cdm.link/feed/" },
   { id: "qtus", cat: "music",    weight: 0.90, name: "The Quietus",            url: "https://thequietus.com/feed/" },
@@ -769,12 +776,11 @@ const SOURCES = [
   { id: "atk",  cat: "music",    weight: 0.85, name: "Attack Magazine",        url: "https://www.attackmagazine.com/feed/" },
   { id: "xlr",  cat: "music",    weight: 0.80, name: "XLR8R",                  url: "https://xlr8r.com/feed/" },
   { id: "trn",  cat: "music",    weight: 0.80, name: "Ransom Note",            url: "https://theransomnote.com/feed/" },
-  { id: "ia",   cat: "music",    weight: 0.80, name: "Inverted Audio",         url: "https://www.invertedaudio.com/feed/" },
+  { id: "ia",   cat: "music",    weight: 0.80, name: "Inverted Audio",         url: "https://inverted-audio.com/feed/" },
   // Underground / ambient / experimental editorial
   { id: "hpc",  cat: "music",    weight: 0.95, name: "Headphone Commute",      url: "https://headphonecommute.com/feed/" },
   { id: "acl",  cat: "music",    weight: 0.90, name: "A Closer Listen",        url: "https://acloserlisten.com/feed/" },
   { id: "igl",  cat: "music",    weight: 0.85, name: "Igloo Magazine",         url: "https://igloomag.com/feed/" },
-  { id: "stw",  cat: "music",    weight: 0.85, name: "Stamp the Wax",          url: "https://www.stampthewax.com/feed/" },
 
 ];
 
@@ -809,11 +815,8 @@ const POSITIVE_WORDS = [
 ];
 
 // Strong rumor/preview signals only — generic words like "preview" or "announces" over-fire
-const RUMOR_WORDS = [
-  "leaked","leak","teaser","teased","prototype","unveiled","sneak peek","first look",
-  "coming soon","namm","superbooth","messe","knobcon","early look",
-  "rumor","rumoured","rumored","pre-order","preorder",
-];
+const RUMOR_RE = /\b(leak(ed|s)?|teaser|teased|sneak peek|first look|early look|coming soon|namm|superbooth|knobcon|rumou?r(s|ed)?|pre-?orders?)\b/i;
+const RUMOR_CATS = new Set(["synths", "daw", "music"]);
 
 // Extra keywords to keep OUT of the Top 5 hero, even if the main negative filter lets them pass.
 // Hero is for gentle morning reading — the river can still show these for browsing.
@@ -821,6 +824,7 @@ const HERO_BLOCKLIST = [
   "war","wartime","conflict","crisis","refugee","invasion","siege","combat",
   "military","airstrike","famine","riot","deported","coup","arrested","protest",
   "occupied","weapon","prison","sanction",
+  "breach","hacked","hackers","stolen","scam","malware","compromised",
 ];
 
 const LS_KEY = "daily-feed-prefs-v4";
@@ -1002,6 +1006,10 @@ async function markAllRead() {
 }
 
 // --- helpers ---
+// Feed text is untrusted: escape everything that goes into innerHTML.
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
 function stripHtml(s) {
   const d = document.createElement("div");
   d.innerHTML = s || "";
@@ -1024,7 +1032,11 @@ function containsAny(hay, list) {
   return list.some(w => h.includes(w));
 }
 function isNegative(i) { return containsAny(i.title + " " + i.excerpt, NEGATIVE_WORDS); }
-function isRumor(i)    { return containsAny(i.title + " " + i.excerpt, RUMOR_WORDS); }
+const NOT_RUMOR_RE = /\b(breach|compromised|hacked|customer (data|information|account))/i;  // data leaks are not product leaks
+function isRumor(i) {
+  const hay = i.title + " " + i.excerpt;
+  return RUMOR_CATS.has(i.cat) && RUMOR_RE.test(hay) && !NOT_RUMOR_RE.test(hay);
+}
 function heroAppropriate(i) { return !containsAny(i.title + " " + i.excerpt, HERO_BLOCKLIST); }
 function positivityScore(i) {
   const hay = (i.title + " " + i.excerpt).toLowerCase();
@@ -1040,163 +1052,36 @@ function dedupKey(title) {
     .split(/\s+/).slice(0, 8).join(" ");
 }
 
-// --- fetching (web version: rss2json + CORS proxy fallback) ---
-const CORS_PROXIES = [
-  u => "https://api.codetabs.com/v1/proxy/?quest=" + encodeURIComponent(u),
-  u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u),
-];
+// --- fetching ---
+// Feeds are fetched and parsed at deploy time by scripts/build-daily-feed.mjs
+// (GitHub Actions, on a schedule) into /daily/feed.json. The page only reads that file.
+const FEED_URL = "/daily/feed.json";
+const SOURCE_BY_ID = Object.fromEntries(SOURCES.map(s => [s.id, s]));
 
-async function fetchFeedJSON(source) {
-  const url = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(source.url);
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 15000);
-  try {
-    const res = await fetch(url, { signal: ctl.signal });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const data = await res.json();
-    if (data.status !== "ok") throw new Error(data.message || "bad status");
-    return data.items || [];
-  } finally {
-    clearTimeout(timer);
-  }
+function hydrate(raw) {
+  const s = SOURCE_BY_ID[raw.sourceId];
+  if (!s || !raw.title || !/^https?:\/\//.test(raw.link || "")) return null;
+  const date = raw.date ? new Date(raw.date) : null;
+  return {
+    source: s.name,
+    sourceId: s.id,
+    cat: s.cat,
+    weight: s.weight,
+    title: raw.title,
+    link: raw.link,
+    excerpt: raw.excerpt || "",
+    date: date && !isNaN(date) ? date : null,
+    image: /^https:\/\//.test(raw.image || "") ? raw.image : null,
+    isVideo: !!raw.isVideo,
+  };
 }
 
-function itemsFromRss2Json(jsonItems, source) {
-  const cap = source.maxItems || 15;
-  return jsonItems.slice(0, cap).map(it => {
-    const date = it.pubDate ? new Date(it.pubDate.replace(" ", "T")) : null;
-    const desc = it.description || it.content || "";
-    let image = it.thumbnail || (it.enclosure && it.enclosure.link) || null;
-    if (!image && desc) {
-      const m = desc.match(/<img[^>]+src=["']([^"']+)["']/i);
-      if (m) image = m[1];
-    }
-    const link = it.link || "";
-    const isVideo = detectVideo(link, desc);
-    if (!image && isVideo) image = youtubeThumb(link);
-    return {
-      source: source.name,
-      sourceId: source.id,
-      cat: source.cat,
-      weight: source.weight,
-      title: stripHtml(it.title || ""),
-      link,
-      excerpt: truncate(stripHtml(desc), 280),
-      date,
-      image,
-      isVideo,
-    };
-  }).filter(x => x.title && x.link);
-}
-
-async function fetchFeedXML(source) {
-  let lastErr;
-  for (const makeUrl of CORS_PROXIES) {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 10000);
-    try {
-      const res = await fetch(makeUrl(source.url), { signal: ctl.signal });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const text = await res.text();
-      if (!text || text.length < 50) throw new Error("empty body");
-      return text;
-    } catch (e) { lastErr = e; }
-    finally { clearTimeout(timer); }
-  }
-  throw lastErr || new Error("all proxies failed");
-}
-
-async function fetchAndParse(source) {
-  try {
-    const json = await fetchFeedJSON(source);
-    return itemsFromRss2Json(json, source);
-  } catch (e) {
-    const xml = await fetchFeedXML(source);
-    return parseFeed(xml, source);
-  }
-}
-
-// Client-side feed cache removed intentionally.
-// Partial fetches kept poisoning the cache; every visit now gets a fresh fetch.
-// Purge any old cache data on load so it doesn't linger in localStorage.
+// Old client-side feed caches are gone; purge leftovers from localStorage.
 try {
   for (const k of ["daily-feed-cache-v1", "daily-feed-cache-v2", "daily-feed-cache-v3"]) {
     localStorage.removeItem(k);
   }
 } catch {}
-function loadFeedCache() { return null; }
-function saveFeedCache() { /* noop */ }
-
-function extractImage(it, descText) {
-  // Try Media RSS, enclosure, itunes:image, then first <img> in description HTML
-  const mediaThumb = it.getElementsByTagNameNS("*", "thumbnail")[0];
-  if (mediaThumb && mediaThumb.getAttribute("url")) return mediaThumb.getAttribute("url");
-  const mediaContent = it.getElementsByTagNameNS("*", "content")[0];
-  if (mediaContent && mediaContent.getAttribute("url")) {
-    const type = mediaContent.getAttribute("type") || "";
-    if (type.startsWith("image/") || !type) return mediaContent.getAttribute("url");
-  }
-  const enclosure = it.querySelector("enclosure");
-  if (enclosure) {
-    const type = enclosure.getAttribute("type") || "";
-    if (type.startsWith("image/")) return enclosure.getAttribute("url");
-  }
-  const itunesImg = it.getElementsByTagNameNS("*", "image")[0];
-  if (itunesImg && itunesImg.getAttribute("href")) return itunesImg.getAttribute("href");
-  // Parse first <img> from description/content
-  if (descText) {
-    const m = descText.match(/<img[^>]+src=["']([^"']+)["']/i);
-    if (m) return m[1];
-  }
-  return null;
-}
-
-function detectVideo(link, descText) {
-  if (!link) return false;
-  if (/youtube\.com\/watch|youtu\.be\/|vimeo\.com\/\d|bitchute\.com|rumble\.com\/v/.test(link)) return true;
-  if (descText && /<iframe[^>]+(?:youtube|vimeo)/i.test(descText)) return true;
-  return false;
-}
-
-function youtubeThumb(link) {
-  const m = link.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/);
-  return m ? `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg` : null;
-}
-
-function parseFeed(xmlText, source) {
-  const doc = new DOMParser().parseFromString(xmlText, "application/xml");
-  if (doc.querySelector("parsererror")) return [];
-  const items = [...doc.querySelectorAll("item"), ...doc.querySelectorAll("entry")];
-  const cap = source.maxItems || 15;
-  return items.slice(0, cap).map(it => {
-    const get = tag => it.querySelector(tag)?.textContent?.trim() || "";
-    const title = get("title");
-    let link = get("link");
-    if (!link) {
-      const linkEl = it.querySelector("link[href]");
-      if (linkEl) link = linkEl.getAttribute("href");
-    }
-    const desc = get("description") || get("summary") || get("content");
-    const pub = get("pubDate") || get("published") || get("updated");
-    const date = pub ? new Date(pub) : null;
-    let excerpt = stripHtml(desc);
-    const isVideo = detectVideo(link, desc);
-    let image = extractImage(it, desc);
-    if (!image && isVideo) image = youtubeThumb(link);
-    return {
-      source: source.name,
-      sourceId: source.id,
-      cat: source.cat,
-      weight: source.weight,
-      title: stripHtml(title),
-      link,
-      excerpt: truncate(excerpt, 280),
-      date,
-      image,
-      isVideo,
-    };
-  }).filter(x => x.title && x.link);
-}
 
 // --- filtering / ranking ---
 function applyFilters(items, opts = {}) {
@@ -1250,20 +1135,20 @@ function renderHero() {
   const f = top[0];
   const fRead = state.readUrls.has(f.link);
   const fImage = f.image
-    ? `<div class="featured-img ${f.isVideo ? 'video' : ''}"><img loading="lazy" src="${f.image}" alt=""></div>`
+    ? `<div class="featured-img ${f.isVideo ? 'video' : ''}"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(f.image)}" alt=""></div>`
     : "";
   $("#featured").innerHTML = `
-    <a class="featured ${fRead ? 'read' : ''}" href="${f.link}" target="_blank" rel="noopener" data-link="${f.link}">
+    <a class="featured ${fRead ? 'read' : ''}" href="${esc(f.link)}" target="_blank" rel="noopener" data-link="${esc(f.link)}">
       ${fImage}
       <div class="meta">
-        <span class="src-name">${f.source}</span>
+        <span class="src-name">${esc(f.source)}</span>
         <span class="sep">·</span>
         <span class="date">${formatDate(f.date)}</span>
         ${isRumor(f) ? '<span class="sep">·</span><span class="date">rumor</span>' : ''}
       </div>
-      <h2>${f.title}</h2>
-      ${f.excerpt ? `<p class="excerpt">${f.excerpt}</p>` : ""}
-      ${f.excerpt ? `<p class="excerpt-lt" data-for="${f.link}"></p>` : ""}
+      <h2>${esc(f.title)}</h2>
+      ${f.excerpt ? `<p class="excerpt">${esc(f.excerpt)}</p>` : ""}
+      ${f.excerpt ? `<p class="excerpt-lt" data-for="${esc(f.link)}"></p>` : ""}
     </a>
   `;
   $("#featured a.featured").addEventListener("click", () => markRead(f.link));
@@ -1285,27 +1170,35 @@ function renderHero() {
 function renderItemHtml(i, compact = false) {
   const isRead = state.readUrls.has(i.link);
   const thumbHtml = i.image
-    ? `<div class="item-thumb ${i.isVideo ? 'video' : ''}"><img loading="lazy" src="${i.image}" alt=""></div>`
+    ? `<div class="item-thumb ${i.isVideo ? 'video' : ''}"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(i.image)}" alt=""></div>`
     : "";
   const classes = ["item", compact ? "compact" : "", isRead ? "read" : ""]
     .filter(Boolean).join(" ");
   return `
-    <article class="${classes}" data-link="${i.link}">
+    <article class="${classes}" data-link="${esc(i.link)}">
       <div class="item-body">
         <div class="meta">
-          <span class="src-name">${i.source}</span>
+          <span class="src-name">${esc(i.source)}</span>
           <span class="sep">·</span>
           <span class="date">${formatDate(i.date)}</span>
           ${isRumor(i) ? '<span class="tag">rumor</span>' : ''}
         </div>
-        <h2><a href="${i.link}" target="_blank" rel="noopener">${i.title}</a></h2>
-        ${i.excerpt ? `<p class="excerpt">${i.excerpt}</p>` : ""}
-        ${i.excerpt ? `<p class="excerpt-lt" data-for="${i.link}"></p>` : ""}
+        <h2><a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a></h2>
+        ${i.excerpt ? `<p class="excerpt">${esc(i.excerpt)}</p>` : ""}
+        ${i.excerpt ? `<p class="excerpt-lt" data-for="${esc(i.link)}"></p>` : ""}
       </div>
       ${thumbHtml}
     </article>
   `;
 }
+
+// Images that fail to load (hotlink blocks, dead URLs) remove their frame.
+document.addEventListener("error", (e) => {
+  const img = e.target;
+  if (!img || img.tagName !== "IMG") return;
+  const box = img.closest(".featured-img, .item-thumb");
+  if (box) box.remove();
+}, true);
 
 // --- render feed river ---
 function renderFeed() {
@@ -1314,6 +1207,11 @@ function renderFeed() {
   items = items.filter(i => state.active.has(i.sourceId));
   if (state.onlyRumors) items = items.filter(isRumor);
   if (state.category !== "all") items = items.filter(i => i.cat === state.category);
+  // Stories already shown in "Today's reading" are not repeated below.
+  if (state.category === "all" && !state.onlyRumors) {
+    const inHero = new Set(rankTop(applyFilters(state.items), 5).map(i => i.link));
+    items = items.filter(i => !inHero.has(i.link));
+  }
   items.sort((a, b) => (b.date?.getTime() || 0) - (a.date?.getTime() || 0));
   if (!items.length) {
     const total = state.items.length;
@@ -1449,86 +1347,41 @@ async function translateVisible() {
   }
 }
 
-async function fetchWithRetry(source) {
-  try {
-    return await fetchAndParse(source);
-  } catch (e) {
-    await new Promise(r => setTimeout(r, 800));
-    return await fetchAndParse(source);
-  }
-}
-
-async function runLimited(items, worker, concurrency = 8) {
-  const results = new Array(items.length);
-  let idx = 0;
-  async function next() {
-    while (idx < items.length) {
-      const i = idx++;
-      try { results[i] = { ok: true, value: await worker(items[i]) }; }
-      catch (e) { results[i] = { ok: false, error: e, item: items[i] }; }
-    }
-  }
-  const workers = Array(Math.min(concurrency, items.length)).fill(0).map(next);
-  await Promise.all(workers);
-  return results;
-}
-
-async function loadAll(fresh = false) {
-  if (!fresh) {
-    const cached = loadFeedCache();
-    if (cached && cached.length) {
-      state.items = cached;
-      renderHero();
-      renderFeed();
-      $("#status").textContent = "cached · refreshing…";
-    } else {
-      state.items = [];
-      $("#feed").innerHTML = '<div class="loading">Fetching…</div>';
-      $("#hero").style.display = "none";
-      $("#status").textContent = "Fetching " + SOURCES.length + " feeds…";
-    }
-  } else {
-    state.items = [];
+async function loadAll() {
+  if (!state.items.length) {
     $("#feed").innerHTML = '<div class="loading">Fetching…</div>';
     $("#hero").style.display = "none";
-    $("#status").textContent = "Fetching " + SOURCES.length + " feeds…";
   }
-
-  const collected = [];
-  let ok = 0, fail = 0;
-  let lastRender = 0;
-  const progressive = () => {
-    const now = Date.now();
-    if (now - lastRender < 400) return;
-    lastRender = now;
-    state.items = collected.slice();
-    renderTabs();
-    renderHero();
-    renderFeed();
-    $("#status").textContent = `${ok} of ${SOURCES.length} · ${state.items.length} stories…`;
-  };
-
-  const results = await runLimited(SOURCES, async (s) => {
-    const items = await fetchWithRetry(s);
-    collected.push(...items);
-    ok++;
-    progressive();
-    return items;
-  }, 8);
-
-  for (const r of results) if (!r.ok) fail++;
-  state.items = collected;
+  $("#status").textContent = "Loading…";
+  let data;
+  try {
+    const res = await fetch(FEED_URL + "?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    data = await res.json();
+  } catch (e) {
+    $("#status").textContent = "Could not load stories";
+    if (!state.items.length) {
+      $("#feed").innerHTML = '<div class="loading">Could not load stories right now. Try again in a few minutes.</div>';
+    }
+    return;
+  }
+  state.items = (data.items || []).map(hydrate).filter(Boolean);
   renderTabs();
   renderHero();
   renderFeed();
-  const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  $("#status").textContent = `${ok} feeds · ${state.items.length} stories${fail ? ` · ${fail} failed` : ""} · ${now}`;
+  const built = data.generated ? new Date(data.generated) : null;
+  const when = built && !isNaN(built) ? formatDate(built) : "";
+  const failed = (data.total || 0) - (data.ok || 0);
+  $("#status").textContent =
+    `${data.ok || 0} feeds · ${state.items.length} stories` +
+    (failed > 0 ? ` · ${failed} unavailable` : "") +
+    (when ? ` · updated ${when}` : "");
   if (!state.items.length) {
-    $("#feed").innerHTML = '<div class="loading">All feeds failed. Check that the local server is running.</div>';
+    $("#feed").innerHTML = '<div class="loading">No stories yet. The feed is rebuilt every hour.</div>';
   }
 }
 
-$("#refresh").onclick = () => loadAll(true);
+$("#refresh").onclick = () => loadAll();
 
 // --- drawer ---
 function openDrawer() {
