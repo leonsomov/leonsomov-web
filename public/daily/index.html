@@ -117,6 +117,7 @@
   }
   .masthead { animation: staggerIn 1.2s ease-out 0.2s both; }
   .quote    { animation: staggerIn 1.2s ease-out 0.5s both; }
+  .spark    { animation: staggerIn 1.2s ease-out 0.65s both; }
   .tabs     { animation: staggerIn 1.2s ease-out 0.8s both; }
   .hero, .river { animation: staggerIn 1.2s ease-out 1.0s both; }
 
@@ -221,6 +222,50 @@
 
   .dinkus { display: none; }
 
+  /* ————————————— Spark: one small creative prompt a day ————————————— */
+  .quote.has-spark { margin-bottom: 40px; }
+  .spark {
+    margin: 0 0 72px;
+    padding: 22px 24px 20px;
+    border: 1px solid var(--rule);
+    background: var(--bg-soft);
+    transition: border-color 600ms ease;
+  }
+  .spark.done { border-color: var(--accent); }
+  .spark-label {
+    font-size: 9px; font-weight: 400;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 14px;
+  }
+  .spark-label b { color: var(--accent); font-weight: 400; margin-right: 8px; }
+  .spark-text {
+    font-size: 15px; font-weight: 400; line-height: 1.65;
+    color: var(--fg); margin: 0;
+  }
+  .spark-footer {
+    display: flex; align-items: center; gap: 16px;
+    margin-top: 18px;
+  }
+  .spark-done {
+    background: none; border: 1px solid var(--rule);
+    color: var(--muted); cursor: pointer;
+    font-family: inherit; font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    padding: 9px 14px;
+    transition: color 200ms, border-color 200ms, background-color 200ms;
+  }
+  .spark-done:hover { color: var(--accent); border-color: var(--accent); }
+  .spark.done .spark-done { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .spark-count {
+    font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-right: auto;
+  }
+  @keyframes sparkPop {
+    0% { transform: scale(1); } 40% { transform: scale(1.012); } 100% { transform: scale(1); }
+  }
+  .spark.pop { animation: sparkPop 500ms var(--ease); }
+
   /* ————————————— Tabs ————————————— */
   .tabs {
     display: flex;
@@ -233,7 +278,7 @@
   .tab {
     font-size: 10px;
     padding: 16px 0;
-    margin-right: 26px;
+    margin-right: 18px;
     color: var(--muted);
     cursor: pointer;
     background: none; border: none;
@@ -645,6 +690,10 @@
     .masthead-left h1 { font-size: 18px; letter-spacing: 0.15em; }
     .masthead-left .meta { font-size: 9px; }
     .quote { margin-bottom: 56px; padding-left: 22px; }
+    .quote.has-spark { margin-bottom: 32px; }
+    .spark { margin-bottom: 56px; padding: 18px 18px 16px; }
+    .spark-text { font-size: 13.5px; line-height: 1.7; }
+    .spark-done { padding: 12px 14px; }
     .quote-text { font-size: 13.5px; line-height: 1.7; }
     .quote-text-lt { font-size: 12px; }
     .tabs {
@@ -691,6 +740,16 @@
       <p class="quote-attr" id="quote-attr"></p>
       <button class="quote-reroll" id="quote-reroll" title="Another quote">↻</button>
     </div>
+  </div>
+</section>
+
+<section class="spark" id="spark" style="display:none;">
+  <p class="spark-label"><b>//</b>Today's spark</p>
+  <p class="spark-text" id="spark-text"></p>
+  <div class="spark-footer">
+    <button class="spark-done" id="spark-done" type="button" aria-pressed="false">○ did it</button>
+    <span class="spark-count" id="spark-count"></span>
+    <button class="quote-reroll" id="spark-reroll" type="button" title="Another spark">↻</button>
   </div>
 </section>
 
@@ -1434,6 +1493,62 @@ function renderQuote() {
   $("#quote").style.display = "block";
 }
 
+// --- Spark: one small creative prompt a day, with a quiet tally ---
+const SPARK_KEY = "daily-sparks-v1";
+let SPARKS = null, sparkOffset = 0;
+const dayKey = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function loadSparkDays() {
+  try { return new Set(JSON.parse(localStorage.getItem(SPARK_KEY) || "[]")); } catch { return new Set(); }
+}
+function sparkStreak(days) {
+  // consecutive days ending today (or yesterday, so the streak survives until tonight)
+  const d = new Date();
+  if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while (days.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function renderSpark() {
+  if (!SPARKS || !SPARKS.length) return;
+  const d = new Date();
+  const dayNum = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  const base = ((dayNum * 40503) >>> 0) % SPARKS.length;
+  $("#spark-text").textContent = SPARKS[(base + sparkOffset) % SPARKS.length];
+  const days = loadSparkDays();
+  const done = days.has(dayKey());
+  const streak = sparkStreak(days);
+  $("#spark").classList.toggle("done", done);
+  $("#spark-done").textContent = done ? "✓ done today" : "○ did it";
+  $("#spark-done").setAttribute("aria-pressed", done);
+  $("#spark-count").textContent =
+    streak >= 2 ? `${streak} days in a row · ${days.size} total`
+    : days.size ? `${days.size} done`
+    : "";
+  $("#spark").style.display = "block";
+  $("#quote").classList.add("has-spark");
+}
+async function loadSpark() {
+  try {
+    const res = await fetch("/daily/sparks.json");
+    if (!res.ok) return;
+    SPARKS = await res.json();
+    renderSpark();
+    $("#spark-reroll").onclick = () => { sparkOffset++; renderSpark(); };
+    $("#spark-done").onclick = () => {
+      const days = loadSparkDays();
+      const today = dayKey();
+      if (days.has(today)) days.delete(today); else days.add(today);
+      try { localStorage.setItem(SPARK_KEY, JSON.stringify([...days].sort().slice(-1500))); } catch {}
+      renderSpark();
+      if (days.has(today)) {
+        const el = $("#spark");
+        el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+      }
+    };
+  } catch (e) { /* ignore */ }
+}
+
 // --- Lithuanian translation for article excerpts ---
 const TRANS_CACHE_KEY = "daily-trans-lt-v1";
 function loadTransCache() {
@@ -1557,7 +1672,7 @@ function closeDrawer() {
   loadSaved();
   loadVisit();
   renderTabs();
-  await Promise.all([loadReadState(), loadQuote()]);
+  await Promise.all([loadReadState(), loadQuote(), loadSpark()]);
   await loadAll();
   setInterval(() => { if (state.todOverride === "auto") setTheme(); }, 10 * 60 * 1000);
 })();
